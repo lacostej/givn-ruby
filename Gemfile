@@ -8,3 +8,4 @@ gem 'tzinfo-data'
 gem 'oga'
 gem 'colorize'
 gem 'sentry-ruby'
+gem 'rspec', group: :test
