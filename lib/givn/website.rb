@@ -104,7 +104,7 @@ module Givn
       result.flatten
     end
 
-    def used_codes(slug, page = 1)
+    def used_codes(slug, page = 1, since: nil)
       result = []
       loop do
         # puts "Loading page #{page}"
@@ -129,9 +129,7 @@ module Givn
         # skip non data lines
         data = data.select { |i| i.xpath("div").count > 0 }
 
-        has_next = false
         codes = data.map do |code_data|
-          has_next ||= code_data.text.strip == "Next"
           next if code_data.xpath("div").empty?
 
           #puts code_data.to_s
@@ -157,7 +155,10 @@ module Givn
         end.reject{|o| o.nil?}
         # puts codes.to_json
         result += codes
-        break unless has_next
+        # The "Next" link is outside the rows above; a page past the last repeats the last one.
+        break unless doc.xpath("//main//a").any? { |a| a.text.strip == "Next" }
+        # Pages run newest first
+        break if since && codes.any? { |c| c[:timestamp] < since }
         page += 1
       end
       result.flatten

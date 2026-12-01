@@ -5,7 +5,7 @@ require 'sentry-ruby'
 def dump_orders_codes(outlet, from, to)
   venue_slug = JSON.parse(File.read(".env.#{outlet}.json"))['slug']
   orders = website_client.orders(venue_slug).select{|order| order[:timestamp] >= from and order[:timestamp] < to}
-  used_codes = website_client.used_codes(venue_slug).select{|code| code[:timestamp] >= from and code[:timestamp] < to}
+  used_codes = website_client.used_codes(venue_slug, since: from).select{|code| code[:timestamp] >= from and code[:timestamp] < to}
 
   puts "ORDERS from #{from} to #{to}"
   orders.each do |order|
